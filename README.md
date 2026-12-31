@@ -281,6 +281,40 @@ sequenceDiagram
 
 ## Development
 
+## Cloud Deployment (Vercel + Render + Neon)
+
+### Vercel frontend
+
+- Root Directory: `web`
+- Build Command: `npm run build`
+- Output: Next.js default; no custom start command is required on Vercel.
+- Environment variable: `NEXT_PUBLIC_API_URL` = the Render API origin plus `/api` (for example, `https://eaglehunt-api.onrender.com/api`).
+
+### Render backend
+
+The root `render.yaml` defines the API service with Root Directory `api`, build command
+`pip install uv && uv sync --locked --no-dev`, start command
+`uv run python -m eaglehunt.scripts.serve --host 0.0.0.0 --port $PORT`, and health check `/api/health`.
+
+Set these Render environment variable names:
+
+`DATABASE_URL`, `AUTH_MODE`, `OWNER_PASSWORD_HASH`, `SECRETS_KEY`, `PUBLIC_API_URL`, `PUBLIC_WEB_URL`,
+`WEB_ORIGINS`, `MCP_ORIGINS`, `EAGLEHUNT_NO_ENV_FILE`, `AUTO_MIGRATE`, and `JOBS_WORKER`.
+
+Set `WEB_ORIGINS` to the exact Vercel origin (for example, `https://eaglehunt.vercel.app`) and set
+`PUBLIC_WEB_URL` to the same origin. Set `PUBLIC_API_URL` to the Render HTTPS origin.
+
+### Neon database
+
+- Create a Neon PostgreSQL project and paste its pooled or direct connection string into `DATABASE_URL`.
+- Keep `sslmode=require` in the Neon connection string. The API passes `DATABASE_URL` directly to `asyncpg`, which supports the standard PostgreSQL SSL connection parameters.
+- The first migration runs `CREATE EXTENSION IF NOT EXISTS vector`; Neon supports `pgvector`, but if the database role cannot create extensions, run `CREATE EXTENSION IF NOT EXISTS vector;` once in the Neon SQL Editor before starting Render.
+- Run migrations with `AUTO_MIGRATE=true` for the initial deployment, then review whether your production policy should disable automatic migrations after the schema is current.
+
+The preserved `EAGLEHUNT_*` environment names are runtime configuration keys; they contain no secrets in
+this repository. Generate `OWNER_PASSWORD_HASH` and `SECRETS_KEY` locally and paste the values only into
+Render. Never commit them or add them to Vercel client-visible variables.
+
 API, from `api/`:
 
 ```sh

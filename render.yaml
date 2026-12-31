@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: eaglehunt-api
+    runtime: python
+    rootDir: api
+    buildCommand: pip install uv && uv sync --locked --no-dev
+    startCommand: uv run python -m eaglehunt.scripts.serve --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_MODE
+        value: password
+      - key: OWNER_PASSWORD_HASH
+        sync: false
+      - key: SECRETS_KEY
+        sync: false
+      - key: PUBLIC_API_URL
+        sync: false
+      - key: PUBLIC_WEB_URL
+        sync: false
+      - key: WEB_ORIGINS
+        sync: false
+      - key: MCP_ORIGINS
+        sync: false
+      - key: EAGLEHUNT_NO_ENV_FILE
+        value: "1"
+      - key: AUTO_MIGRATE
+        value: "true"
+      - key: JOBS_WORKER
+        value: "true"
