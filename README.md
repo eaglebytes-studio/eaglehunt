@@ -3,23 +3,11 @@
 Eaglehunt is a self-hosted workspace for coordinating AI agents, shared knowledge, connectors, and human approvals.
 It combines a FastAPI backend, Next.js web application, PostgreSQL/pgvector storage, and optional agent runtimes.
 
-## Upstream Attribution
-
-This repository is a prepared, visibly rebranded deployment of the upstream project:
-[upstream repository](https://github.com/seanpurvisai/demarly).
-The original [LICENSE](LICENSE), copyright notices, and internal module/database identifiers are preserved.
-
 ## Live Links
 
 - Live App: **Pending live deployment**
 - Health Check: **Pending live deployment**
 - 2-minute Demo Video: **Pending live deployment**
-
-## Explore the workspace
-
-After starting Docker Compose, open `http://localhost:8080`. The workspace provides a shared desk,
-agent map, knowledge base, connectors, handoffs, and approval queues. The development sample routes are
-available under `/dev`, including `/dev/map`.
 
 ## What it does
 
@@ -30,6 +18,38 @@ available under `/dev`, including `/dev/map`.
 - **Handoffs and approvals:** route work between agents and review proposed actions.
 - **MCP endpoint:** expose agent-specific links over Streamable HTTP with configurable authentication.
 - **Optional managed agents:** provision and monitor dedicated agent computers through a supported provider.
+
+## Explore the workspace
+
+After starting Docker Compose, open `http://localhost:8080`. The workspace provides a shared desk,
+agent map, knowledge base, connectors, handoffs, and approval queues. The development sample routes are
+available under `/dev`, including `/dev/map`.
+
+## Architecture
+
+- **Web:** Next.js frontend in `web/` for the desk, map, connectors, knowledge, and approvals.
+- **API:** FastAPI service in `api/` for authentication, MCP, jobs, integrations, and application logic.
+- **Database:** PostgreSQL with pgvector, migrations in `db/`.
+- **Bridge:** local CLI-agent bridge in `bridge/`.
+- **Managed runtime:** Node runtime in `runtime/managed-agent/`.
+- **VPS connector:** Go service in `vps-connector/` for outbound VPS connectivity.
+- **Deployment:** Docker and Cloudflare assets in `deploy/cloudflare/` plus the root Compose stack.
+
+## Project layout
+
+| Path | Role |
+|---|---|
+| `api/` | Python/FastAPI backend, tests, migrations integration, and feature modules |
+| `web/` | Next.js application and frontend tests |
+| `db/` | Database migrations |
+| `bridge/` | Local agent bridge package |
+| `runtime/managed-agent/` | Managed-agent runtime |
+| `vps-connector/` | Go VPS connector |
+| `deploy/cloudflare/` | Cloudflare Worker and Docker build assets |
+| `docs/` | Product, build, and operational guides |
+| `tools/` | Development and fake-agent utilities |
+| `docker-compose.yml` | Local database and optional full self-hosted stack |
+| `.env.example` | Complete configuration reference with placeholders |
 
 ## Supported agents
 
@@ -99,32 +119,6 @@ These names are technical compatibility identifiers and are intentionally unchan
 
 Compose includes restart policies, healthchecks, and loopback-only host bindings by default.
 
-## Architecture
-
-- **Web:** Next.js frontend in `web/` for the desk, map, connectors, knowledge, and approvals.
-- **API:** FastAPI service in `api/` for authentication, MCP, jobs, integrations, and application logic.
-- **Database:** PostgreSQL with pgvector, migrations in `db/`.
-- **Bridge:** local CLI-agent bridge in `bridge/`.
-- **Managed runtime:** Node runtime in `runtime/managed-agent/`.
-- **VPS connector:** Go service in `vps-connector/` for outbound VPS connectivity.
-- **Deployment:** Docker and Cloudflare assets in `deploy/cloudflare/` plus the root Compose stack.
-
-## Project layout
-
-| Path | Role |
-|---|---|
-| `api/` | Python/FastAPI backend, tests, migrations integration, and feature modules |
-| `web/` | Next.js application and frontend tests |
-| `db/` | Database migrations |
-| `bridge/` | Local agent bridge package |
-| `runtime/managed-agent/` | Managed-agent runtime |
-| `vps-connector/` | Go VPS connector |
-| `deploy/cloudflare/` | Cloudflare Worker and Docker build assets |
-| `docs/` | Product, build, and operational guides |
-| `tools/` | Development and fake-agent utilities |
-| `docker-compose.yml` | Local database and optional full self-hosted stack |
-| `.env.example` | Complete configuration reference with placeholders |
-
 ## Local setup
 
 Requirements: Git, Docker Compose v2.23+, `uv`, and Node 24 with npm.
@@ -138,3 +132,9 @@ docker compose --profile full up -d --build --wait
 
 Open `http://localhost:8080`. For local development, start PostgreSQL with Docker and run
 `uv run python -m demarly.scripts.dev` from `api/`; the web app runs at `http://localhost:3100`.
+
+## Upstream Attribution
+
+This repository is a prepared, visibly rebranded deployment of the upstream project:
+[upstream repository](https://github.com/seanpurvisai/demarly).
+The original [LICENSE](LICENSE), copyright notices, and internal module/database identifiers are preserved.
