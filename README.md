@@ -6,14 +6,14 @@ It combines a FastAPI backend, Next.js web application, PostgreSQL/pgvector stor
 ## Upstream Attribution
 
 This repository is a prepared, visibly rebranded deployment of the upstream project:
-[seanpurvisai/demarly](https://github.com/seanpurvisai/demarly).
+[upstream repository](https://github.com/seanpurvisai/demarly).
 The original [LICENSE](LICENSE), copyright notices, and internal module/database identifiers are preserved.
 
 ## Live Links
 
-- Live App: **[Not published yet — add production URL]**
-- Health Check: **[Not published yet — add `/api/health` URL]**
-- 2-minute Demo Video: **[Placeholder — add recording link]**
+- Live App: **Pending live deployment**
+- Health Check: **Pending live deployment**
+- 2-minute Demo Video: **Pending live deployment**
 
 ## Explore the workspace
 
@@ -68,6 +68,25 @@ and never commit `.env`.
 | `DEMARLY_MANAGED_AGENTS_PROVIDER` | Optional `fake` simulator or `boat` provider. |
 
 See `.env.example` for the complete authoritative variable list and defaults.
+
+Legacy `DEMARLY_*` environment variable prefixes are retained for runtime compatibility with the underlying container image and API.
+
+### Preserved `DEMARLY_*` environment keys
+
+These names are technical compatibility identifiers and are intentionally unchanged:
+
+| Key | Used for |
+|---|---|
+| `DEMARLY_PUBLIC_URL`, `DEMARLY_BIND`, `DEMARLY_PORT` | Public origin and host binding/port for the Compose proxy. |
+| `DEMARLY_FEATURES`, `DEMARLY_NO_ENV_FILE` | Feature loading and local environment-file behavior. |
+| `DEMARLY_MCP_URL`, `DEMARLY_MCP_TOKEN` | Fake-agent MCP endpoint and bearer token. |
+| `DEMARLY_AGENT_NAME`, `DEMARLY_MAILBOX_MODE`, `DEMARLY_WAKE_KEY`, `DEMARLY_POLL_SECONDS` | Fake-agent mailbox identity, mode, wake authentication, and polling. |
+| `DEMARLY_MANAGED_AGENTS_PROVIDER`, `DEMARLY_COMPUTER_PROVIDER` | Managed-agent and computer provider selection. |
+| `DEMARLY_FAKE_PROVIDER_STEP_SECONDS`, `DEMARLY_FAKE_PROVIDER_PROVISION_POLLS` | Fake managed-agent timing controls. |
+| `DEMARLY_BOAT_API_KEY`, `DEMARLY_BOAT_ORG`, `DEMARLY_BOAT_BASE_URL`, `DEMARLY_BOAT_SIZE` | Boat provider connection and VM sizing. |
+| `DEMARLY_BOAT_NETWORK_JSON`, `DEMARLY_BOAT_LIVE` | Boat network configuration and live-provider mode. |
+| `DEMARLY_BOAT_RELEASE_DIR`, `DEMARLY_BOAT_RELEASE_PATH`, `DEMARLY_BOAT_RELEASE_VERSION`, `DEMARLY_BOAT_RELEASE_SHA256` | Managed-agent release selection and verification. |
+| `DEMARLY_BOAT_SCREEN_TOOLS_DIR`, `DEMARLY_BOAT_SCREEN_TOOLS_PATH`, `DEMARLY_BOAT_SCREEN_TOOLS_SHA256` | Optional screen-tools bundle selection and verification. |
 
 ## Self-hosting and security
 
