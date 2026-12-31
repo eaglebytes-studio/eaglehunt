@@ -1,8 +1,8 @@
 // Product and surface names live here so a rename is a one-line change.
 // The orchestrator shares the product name.
 
-export const PRODUCT_NAME = "Demarly";
-export const ORCHESTRATOR_NAME = "Demarly";
+export const PRODUCT_NAME = "Eaglehunt";
+export const ORCHESTRATOR_NAME = "Eaglehunt";
 
 export const SURFACES = {
   desk: "Desk",

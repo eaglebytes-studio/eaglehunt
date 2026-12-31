@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[760px] flex-col justify-center px-6">
-      <BrandMark size={32} title="Demarly" />
+      <BrandMark size={32} title="Eaglehunt" />
       <EmptyState
         title="Nothing at this address"
         description="The page may have moved, or the link was mistyped."

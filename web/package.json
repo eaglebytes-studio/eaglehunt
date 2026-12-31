@@ -1,6 +1,6 @@
 {
-  "name": "demarly-web",
-  "description": "Demarly web app: the cockpit for your cloud agents (Desk, agent map, connectors, knowledge).",
+  "name": "eaglehunt-web",
+  "description": "Eaglehunt web app: the cockpit for your cloud agents (Desk, agent map, connectors, knowledge).",
   "version": "0.1.0",
   "private": true,
   "scripts": {
