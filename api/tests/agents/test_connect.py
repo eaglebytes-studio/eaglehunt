@@ -355,7 +355,13 @@ async def test_wrong_link_other_tenant_cancel_and_expiry(client, tenant, other_t
     assert (await client.post(f"{BASE}/{foreign.id}/cancel")).status_code == 404
     assert (await client.post(f"/api/links/{foreign.link_id}/tokens", json={"name": "test"})).status_code == 404
     assert (
-        await mcp(client, {"link_public_id": foreign.link_public_id}, token, "tools/call", {"name": "eaglehunt_register"})
+        await mcp(
+            client,
+            {"link_public_id": foreign.link_public_id},
+            token,
+            "tools/call",
+            {"name": "eaglehunt_register"},
+        )
     ).status_code == 401
     assert (await connect_service.get_attempt(other_tenant, foreign.id)).phase == "waiting"
 

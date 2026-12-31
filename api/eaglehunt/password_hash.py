@@ -36,7 +36,9 @@ class PasswordHash:
     def parse(cls, encoded: str) -> PasswordHash:
         match = _FORMAT.fullmatch(encoded)
         if match is None:
-            raise ValueError("Invalid OWNER_PASSWORD_HASH. Use python -m eaglehunt.scripts.hash_password to generate it.")
+            raise ValueError(
+                "Invalid OWNER_PASSWORD_HASH. Use python -m eaglehunt.scripts.hash_password to generate it."
+            )
         return cls(base64.b64decode(match[1] + "=="), base64.b64decode(match[2] + "="))
 
 

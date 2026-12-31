@@ -431,7 +431,9 @@ async def register(link: links.LinkContext, display_name: str | None) -> dict:
                 await vps.bind_registration(row, device)
             return {"agent_public_id": row["agent_public_id"], "product": row["product"]}
     # Commit expiry or failure before reporting it to the MCP caller.
-    raise McpToolError("registration_closed", "This registration is closed. Start a new connection attempt in Eaglehunt.")
+    raise McpToolError(
+        "registration_closed", "This registration is closed. Start a new connection attempt in Eaglehunt."
+    )
 
 
 async def begin_delivery_check(tenant_id: UUID, attempt_id: UUID, *, link_id: UUID, agent_id: UUID) -> ConnectAttempt:
