@@ -1,0 +1,426 @@
+/* Graph, record search and the browse page. The frame around them is in workspace.css. */
+
+/* ---------- Search ---------- */
+.kb-search {
+  position: relative;
+  flex: 1;
+  max-width: 360px;
+}
+.kb-search input {
+  width: 100%;
+  height: 34px;
+  padding: 0 34px;
+  border-radius: 9px;
+  font-size: 13px;
+  background: var(--surface-muted);
+}
+.kb-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  width: 15px;
+  translate: 0 -50%;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.kb-clear {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  translate: 0 -50%;
+}
+.kb-results {
+  position: absolute;
+  z-index: 12;
+  inset: calc(100% + 5px) 0 auto;
+  max-height: min(360px, 50vh);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 14px;
+  background: var(--overlay);
+  box-shadow: var(--elev-lg);
+}
+.kb-results button[data-hit] {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 9px;
+}
+.kb-results button[data-hit]:hover,
+.kb-results button[data-hit]:focus-visible {
+  background: var(--selected);
+}
+.kb-results button > span {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.kb-results button strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.kb-results small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.kb-results > p {
+  font-size: 13px;
+  padding: 9px;
+}
+
+/* ---------- Graph ---------- */
+.kb-overview {
+  height: 100%;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+.kb-overview :is(h2, h3, h4),
+.kb-browse h2 {
+  font-family: inherit;
+}
+.kb-overview-state {
+  padding: 24px;
+}
+.kb-graph,
+.kb-stage {
+  flex: 1;
+  min-height: 0;
+}
+.kb-graph {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.kb-graph[data-expanded] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--background);
+}
+.kb-graph-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.kb-graph-actions > button { flex: none; }
+.kb-graph-head,
+.kb-legend,
+.kb-symbols,
+.kb-symbols span,
+.kb-edge-filters,
+.kb-edge-filters button {
+  display: flex;
+  align-items: center;
+}
+.kb-graph-head {
+  justify-content: space-between;
+  min-height: 60px;
+  gap: 12px;
+  padding: 10px 16px;
+}
+.kb-graph-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.kb-graph-head p {
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.kb-locate {
+  min-width: 0;
+}
+.kb-locate select {
+  max-width: min(200px, 26vw);
+  height: 34px;
+  padding: 0 8px;
+  font-size: 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted-foreground);
+}
+.kb-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  border-block: 1px solid var(--rule);
+}
+.kb-map {
+  height: 100%;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--background);
+}
+.kb-map[data-spatial] {
+  container-type: inline-size;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--info) 5%, transparent), transparent 74%), var(--background);
+}
+.kb-turn-hint {
+  position: absolute;
+  right: 18px;
+  bottom: 22px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+@container (width < 690px) {
+  .kb-turn-hint { display: none; }
+  .kb-map[data-spatial] canvas { height: calc(100% - 52px); }
+}
+@media (pointer: coarse) {
+  .kb-turn-hint { display: none; }
+  .kb-map .kb-camera > button { min-width: 40px; min-height: 40px; }
+  .kb-map .kb-camera .ui-segc[data-size="sm"] { --ui-segc-h: 40px; }
+}
+@media (max-width: 359px) {
+  .kb-map .kb-camera { left: 6px; bottom: 6px; gap: 0; }
+  .kb-map .kb-camera > button { min-width: 36px; }
+}
+.kb-map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+/* The stage clips its overflow, so the focus ring is drawn inside. */
+.kb-map canvas:focus-visible {
+  outline-offset: -3px;
+}
+.kb-camera {
+  position: absolute;
+  left: 15px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--elev-sm);
+}
+.kb-camera > button:last-child {
+  margin-left: 3px;
+}
+.kb-camera [role="radiogroup"] {
+  margin-right: 4px;
+}
+.kb-camera svg {
+  width: 15px;
+  height: 15px;
+}
+.kb-legend {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 16px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  background: var(--surface-muted);
+}
+.kb-symbols {
+  gap: 14px;
+}
+.kb-symbols span {
+  gap: 5px;
+}
+.kb-symbols svg {
+  width: 10px;
+  height: 10px;
+  color: var(--foreground);
+}
+.kb-symbols span:first-child svg {
+  color: var(--kb-ink-source);
+  fill: currentColor;
+}
+.kb-edge-filters {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.kb-edge-filters button {
+  gap: 6px;
+  min-height: 26px;
+  padding: 3px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  cursor: pointer;
+}
+.kb-edge-filters button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--foreground);
+}
+.kb-edge-filters button[aria-pressed="false"] {
+  text-decoration: line-through;
+  border-style: dashed;
+}
+.kb-edge-filters button:hover {
+  background: var(--hover);
+}
+/* Swatches follow the strokes in graph-drawing.ts: colour is the section, the dash is the kind. */
+.kb-edge-filters i {
+  width: 17px;
+  border-top: 2px solid var(--muted-foreground);
+}
+.kb-edge-filters [data-kind="contains"] {
+  border-top-width: 1px;
+}
+.kb-edge-filters [data-kind="related"] {
+  border-top-style: dotted;
+}
+.kb-edge-filters [data-kind="derived"] {
+  border-top-style: dashed;
+}
+.kb-empty {
+  height: 100%;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+.kb-empty h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.kb-empty p,
+.kb-browse section > p {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  margin-top: 5px;
+}
+
+/* ---------- Selected node ---------- */
+.kb-inspecting {
+  grid-template-columns: minmax(0, 1fr) clamp(235px, 29%, 320px);
+}
+.kb-detail {
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 15px 18px;
+  border-left: 1px solid var(--rule);
+  background: var(--surface);
+}
+.kb-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: capitalize;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.kb-detail h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  margin: 12px 0 4px;
+}
+.kb-excerpt {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 14px 0;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.kb-detail h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 23px 0 7px;
+}
+.kb-detail h4 span {
+  margin-left: 5px;
+  color: var(--muted-foreground);
+}
+.kb-detail li button {
+  width: 100%;
+  margin-left: -8px;
+  padding: 6px 8px;
+  text-align: left;
+  border-radius: 9px;
+}
+.kb-detail li button:hover {
+  background: var(--hover);
+}
+.kb-detail li :is(span, small) {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.kb-detail li small {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+@container (max-width: 670px) {
+  .kb-graph-head {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .kb-graph-head .kb-search {
+    order: 3;
+    min-width: 100%;
+  }
+  .kb-graph-actions {
+    max-width: calc(100% - 155px);
+  }
+  .kb-locate select {
+    width: 100%;
+    max-width: 126px;
+  }
+  .kb-inspecting {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .kb-detail {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    padding: 9px 14px;
+  }
+  .kb-legend {
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .kb-edge-filters {
+    justify-content: center;
+  }
+}
+
+/* ---------- Browse ---------- */
+.kb-browse {
+  display: grid;
+  gap: 24px;
+}
+.kb-browse > section {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.kb-browse h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}

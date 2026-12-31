@@ -1,0 +1,552 @@
+/* Shared surfaces and interaction states. /dev/ui measures their contrast in both themes.
+   Keep provider colours local to agent emblems. The brand kit remains separate. */
+@import "tailwindcss";
+
+/* `dark:` follows the nearest theme root only roughly (any dark ancestor). For logos and
+   other theme-only content use the `dark-only` / `light-only` utilities, which inherit
+   from the nearest [data-theme] exactly. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+:root {
+  --font-mono-stack:
+    ui-monospace, "Cascadia Mono", "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); /* the one easing (affectUI's) */
+  --duration-fast: 120ms; /* colour and opacity feedback */
+  --duration-base: 180ms; /* popovers, menus, small moves */
+  --duration-slow: 280ms; /* dialogs, sheets, layout glides */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+}
+
+/* Black frame, graphite canvas, white action. Lime identifies Eaglehunt and active work. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-dark-display: contents;
+  --theme-light-display: none;
+
+  --sunken: #000000;
+  --background: #0b0c0e;
+  --surface: #16171a;
+  --raised: #202226;
+  --overlay: #222429;
+  --surface-muted: #111215;
+  --hover: rgb(255 255 255 / 0.065);
+  --selected: rgb(255 255 255 / 0.095);
+  --rule: #282a2f;
+  --rule-strong: #41444b;
+  --control: #818690;
+
+  --foreground: #fafafa;
+  --muted-foreground: #bec1c8;
+  --subtle-foreground: #a3a7b1;
+  --accent: #c3dd84;
+  --accent-soft: rgb(190 221 122 / 0.11);
+  --primary: #f7f8fa;
+  --primary-hover: #e3e6eb;
+  --primary-pressed: #cdd1d9;
+  --primary-foreground: #08090b;
+  --ring: #c3dd84;
+
+  --danger: #ff999e;
+  --danger-hover: #ffb7ba;
+  --danger-pressed: #ffcbcd;
+  --danger-foreground: #100609;
+  --danger-soft: rgb(255 117 129 / 0.13);
+  --attention: #ffd17e;
+  --attention-soft: rgb(255 198 93 / 0.13);
+  --success: #75dfb1;
+  --success-soft: rgb(69 216 154 / 0.13);
+  --info: #93caff;
+  --info-soft: rgb(86 161 255 / 0.15);
+
+  --tooltip: #34363d;
+  --tooltip-foreground: #ffffff;
+  --scrim: rgb(0 0 0 / 0.62);
+  --reflection: rgb(255 255 255 / 0.12);
+  --glass: rgb(29 31 36 / 0.86);
+  --glass-edge: rgb(255 255 255 / 0.17);
+  /* Provider tints and the material behind their marks. */
+  --agent-tone-claude: #d97757; /* Claude orange */
+  --agent-tone-chatgpt: #3fcf9f;
+  --agent-tone-openai-dot: #b3bcd6;
+  --agent-tone-codex: #4cc3ee; /* blue toward cyan */
+  --agent-tone-grok: #e6e6e6; /* monochrome */
+  --agent-tone-muse: #6e9bff;
+  --agent-tone-gemini: #9b8eff;
+  --agent-tone-antigravity: #5ac9f2;
+  --agent-tone-hermes: #e3c463;
+  --agent-tone-openclaw: #ff6b6b;
+  --agent-tone-neutral: #b4b4b4;
+
+  /* The glass itself, per theme: dark is smoked black glass, light is frosted clear glass. */
+  --agent-tone-eaglehunt: var(--accent);
+  --glass-ground: #0b0b0b;
+  --glass-deep: #020202;
+  --glass-face-mix: 26%; /* how much tone the upper body carries */
+  --glass-deep-mix: 7%; /* and the lower body */
+  --glass-glow-mix: 50%; /* light gathering in the base of the glass */
+  --glass-edge-mix: 42%;
+  --glass-rim: rgb(255 255 255 / 0.26);
+  --glass-sheen: rgb(255 255 255 / 0.13);
+  --glass-drop: rgb(0 0 0 / 0.6);
+  --glass-ink: #ffffff;
+  --glass-ink-mix: 24%; /* single-colour marks: white, faintly tinted */
+  --glass-glyph-shadow: rgb(0 0 0 / 0.5);
+
+  --elev-xs: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.35);
+  --elev-sm: var(--elev-xs), 0 3px 8px -4px rgb(0 0 0 / 0.5);
+  --elev-md: var(--elev-xs), 0 8px 24px -6px rgb(0 0 0 / 0.56);
+  --elev-lg: var(--elev-xs), 0 16px 40px -8px rgb(0 0 0 / 0.65);
+  --elev-xl: var(--elev-xs), 0 24px 72px -12px rgb(0 0 0 / 0.75);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --theme-dark-display: none;
+  --theme-light-display: contents;
+
+  --sunken: #f1f2f5;
+  --background: #ffffff;
+  --surface: #ffffff;
+  --raised: #f7f8fa;
+  --overlay: #ffffff;
+  --surface-muted: #f5f6f8;
+  --hover: rgb(6 12 25 / 0.048);
+  --selected: rgb(6 12 25 / 0.075);
+  --rule: #e5e7eb;
+  --rule-strong: #cfd2d9;
+  --control: #83868f;
+
+  --foreground: #090a0c;
+  --muted-foreground: #494e58;
+  --subtle-foreground: #5f6470;
+  --accent: #496513;
+  --accent-soft: rgb(109 146 27 / 0.105);
+  --primary: #090a0c;
+  --primary-hover: #23262c;
+  --primary-pressed: #343840;
+  --primary-foreground: #ffffff;
+  --ring: #496513;
+
+  --danger: #b42639;
+  --danger-hover: #991b2f;
+  --danger-pressed: #7f1424;
+  --danger-foreground: #ffffff;
+  --danger-soft: rgb(211 28 60 / 0.08);
+  --attention: #7b5000;
+  --attention-soft: rgb(202 135 0 / 0.11);
+  --success: #086646;
+  --success-soft: rgb(15 151 101 / 0.095);
+  --info: #1658a6;
+  --info-soft: rgb(29 118 243 / 0.09);
+
+  --tooltip: #141519;
+  --tooltip-foreground: #ffffff;
+  --scrim: rgb(12 17 29 / 0.35);
+  --reflection: rgb(255 255 255 / 0.94);
+  --glass: rgb(255 255 255 / 0.83);
+  --glass-edge: rgb(21 30 47 / 0.14);
+  /* Provider tints and the material behind their marks. */
+  --agent-tone-claude: #b8542f;
+  --agent-tone-chatgpt: #0d7a59;
+  --agent-tone-openai-dot: #4d5777;
+  --agent-tone-codex: #0b6f9f;
+  --agent-tone-grok: #161616;
+  --agent-tone-muse: #2c57cc;
+  --agent-tone-gemini: #5543c6;
+  --agent-tone-antigravity: #135cc8;
+  --agent-tone-hermes: #7a5e08;
+  --agent-tone-openclaw: #b4232c;
+  --agent-tone-neutral: #484848;
+
+  --agent-tone-eaglehunt: var(--accent);
+  --glass-ground: #ffffff;
+  --glass-deep: #eeeeee;
+  --glass-face-mix: 9%;
+  --glass-deep-mix: 18%;
+  --glass-glow-mix: 26%;
+  --glass-edge-mix: 34%;
+  --glass-rim: rgb(255 255 255 / 0.95);
+  --glass-sheen: rgb(255 255 255 / 0.75);
+  --glass-drop: rgb(0 0 0 / 0.1);
+  --glass-ink: #000000;
+  --glass-ink-mix: 74%; /* single-colour marks: the tone, deepened */
+  --glass-glyph-shadow: rgb(255 255 255 / 0.7);
+
+  --elev-xs: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(20 30 55 / 0.07);
+  --elev-sm: var(--elev-xs), 0 4px 10px -5px rgb(20 30 55 / 0.13);
+  --elev-md: var(--elev-xs), 0 9px 24px -7px rgb(20 30 55 / 0.17);
+  --elev-lg: var(--elev-xs), 0 16px 40px -8px rgb(20 30 55 / 0.21);
+  --elev-xl: var(--elev-xs), 0 24px 72px -12px rgb(20 30 55 / 0.24);
+}
+
+/* Only small floating surfaces have optical blur. Reading areas stay opaque. */
+@utility glass-panel {
+  border: 1px solid var(--glass-edge);
+  background-color: var(--surface);
+  box-shadow: inset 0 1px var(--reflection), var(--elev-md);
+  @supports (backdrop-filter: blur(1px)) {
+    @media (prefers-reduced-transparency: no-preference) {
+      background-color: var(--glass);
+      backdrop-filter: blur(18px) saturate(1.15);
+    }
+  }
+}
+
+/* ---------- affectUI bridge (both themes follow the semantic tokens) ---------- */
+:root,
+[data-theme] {
+  --aui-font: var(--font-instrument-sans), "Instrument Sans", "Segoe UI", Arial, sans-serif;
+  --aui-font-mono: var(--font-mono-stack);
+  --aui-radius: 9px;
+  --aui-radius-sm: 4px;
+  --aui-radius-lg: 14px;
+  --aui-ink: var(--foreground);
+  --aui-muted: var(--muted-foreground);
+  --aui-placeholder: var(--subtle-foreground);
+  --aui-surface: var(--surface);
+  --aui-subtle: var(--surface-muted);
+  --aui-overlay: var(--overlay);
+  --aui-code: var(--surface-muted);
+  --aui-border: var(--rule);
+  --aui-border-strong: var(--rule-strong);
+  --aui-primary: var(--primary);
+  --aui-on-primary: var(--primary-foreground);
+  --aui-focus: var(--ring);
+  --aui-danger: var(--danger);
+  --aui-danger-soft: var(--danger-soft);
+  --aui-warning: var(--attention);
+  --aui-warning-soft: var(--attention-soft);
+  --aui-success: var(--success);
+  --aui-success-soft: var(--success-soft);
+  --aui-info: var(--accent);
+  --aui-info-soft: var(--accent-soft);
+  /* Palette: "running" is the lime thread in Eaglehunt, not blue. */
+  --aui-blue: var(--accent);
+  --aui-green: var(--success);
+  --aui-amber: var(--attention);
+  --aui-orange: var(--attention);
+  --aui-red: var(--danger);
+  --aui-purple: var(--info);
+  --aui-cyan: var(--info);
+  --aui-shadow-card: 0 0 0 1px var(--rule), var(--elev-sm);
+  --aui-shadow-popover: 0 0 0 1px var(--rule-strong), var(--elev-lg);
+  --aui-ease: var(--ease);
+}
+
+/* ---------- Tailwind theme bridge ---------- */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-sunken: var(--sunken);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-overlay: var(--overlay);
+  --color-surface-muted: var(--surface-muted);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-pressed: var(--danger-pressed);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-attention: var(--attention);
+  --color-attention-soft: var(--attention-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-tooltip: var(--tooltip);
+  --color-tooltip-foreground: var(--tooltip-foreground);
+  --color-scrim: var(--scrim);
+
+  /* Fonts. next/font/local sets --font-young-serif and --font-instrument-sans on <html>.
+     `font-display` is the display STYLE (Instrument Sans semibold, tight). Young Serif is
+     `font-brand`: the wordmark and, optionally, the page title. */
+  --font-*: initial;
+  --font-sans: var(--font-instrument-sans), "Instrument Sans", "Segoe UI", Arial, sans-serif;
+  --font-display: var(--font-instrument-sans), "Instrument Sans", "Segoe UI", Arial, sans-serif;
+  --font-brand: var(--font-young-serif), "Young Serif", Georgia, serif;
+  --font-mono: var(--font-mono-stack);
+
+  /* Software type scale. 12px is the floor. */
+  --text-caption: 0.75rem; /* 12 */
+  --text-caption--line-height: 1rem;
+  --text-small: 0.8125rem; /* 13: controls, rows, most UI text */
+  --text-small--line-height: 1.25rem;
+  --text-body: 0.9375rem; /* 15: reading text, descriptions, transcripts */
+  --text-body--line-height: 1.5rem;
+  --text-section: 1rem; /* 16 semibold: panel, dialog and section titles */
+  --text-section--line-height: 1.5rem;
+  --text-title: 1.5rem; /* 24: page title */
+  --text-title--line-height: 2rem;
+  --text-display: clamp(1.75rem, 3vw, 2.5rem);
+  --text-display--line-height: 1.1;
+
+  /* Radii for controls, cards and overlays. */
+  --radius-*: initial;
+  --radius-xs: 4px; /* chips, keys, badges */
+  --radius-sm: 9px; /* buttons, inputs, menu items */
+  --radius-md: 11px; /* nav items, larger controls */
+  --radius-lg: 14px; /* cards, panels, menus, popovers */
+  --radius-xl: 16px; /* large cards, the main canvas */
+  --radius-2xl: 19px; /* dialogs, sheets */
+  --radius-3xl: 20px;
+
+  /* Shadows (theme-aware through the variables above). */
+  --shadow-*: initial;
+  --shadow-xs: var(--elev-xs);
+  --shadow-sm: var(--elev-sm);
+  --shadow-md: var(--elev-md);
+  --shadow-lg: var(--elev-lg);
+  --shadow-xl: var(--elev-xl);
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+
+  --ease-out: var(--ease);
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --tracking-display: -0.015em;
+  --tracking-brand: -0.02em;
+
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--rule);
+  }
+
+  html {
+    background: var(--sunken);
+    color: var(--foreground);
+    /* No faux bold or faux italic: Young Serif has one weight and neither family has italics. */
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  /* Any element that carries data-theme paints its own ground and text, so a themed
+     subtree (kitchen sink previews) reads correctly. */
+  [data-theme]:not(html) {
+    color: var(--foreground);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+  }
+
+  /* The display style: Instrument Sans semibold, tight. Utilities such as font-normal still win. */
+  .font-display {
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+  }
+
+  /* Young Serif is 400 only. Any element set in it stays 400, whatever utility is applied. */
+  .font-brand {
+    font-weight: 400 !important;
+    letter-spacing: var(--tracking-brand);
+  }
+
+  em,
+  i {
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Slim scrollbars that follow the theme (color-scheme handles the rest). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-strong) transparent;
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------- Utilities ---------- */
+@utility tabular {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Theme-only content (logos, art). Inherits from the nearest [data-theme], so it is exact even
+   in nested themed regions. The element itself takes `display: contents` when shown. */
+@utility dark-only {
+  display: var(--theme-dark-display);
+}
+@utility light-only {
+  display: var(--theme-light-display);
+}
+
+/* Selected mark: a 2px lime bar on the left edge, inset from the ends, painted as a background
+   layer so it never shifts layout. Kept from v1 for rows and rails. */
+@utility selected-bar {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 2px calc(100% - 12px);
+  background-repeat: no-repeat;
+  background-position: left center;
+}
+
+/* Hairline-plus-lift for cards (the affectUI clean card). */
+@utility elevation-card {
+  box-shadow: var(--elev-sm);
+}
+@utility elevation-popover {
+  box-shadow: var(--elev-lg);
+}
+@utility elevation-dialog {
+  box-shadow: var(--elev-xl);
+}
+
+/* Pressed micro-motion for buttons and chips. */
+@utility press {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease);
+  &:active:not(:disabled):not([data-disabled]):not([aria-busy="true"]) {
+    transform: scale(0.97);
+  }
+}
+
+/* "Working" dots: three dots breathing in turn. Reduced motion stops them; the word carries it. */
+@keyframes working-pulse {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+}
+
+@utility working-dot {
+  opacity: 0.28;
+  animation: working-pulse 1.2s var(--ease) infinite;
+}
+
+/* Skeleton: one soft light sweep (affectUI shimmer), slow. */
+@keyframes skeleton-sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@utility skeleton-pulse {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--foreground) 6%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: skeleton-sweep 1.8s linear infinite;
+}
+
+/* Enter motion for popups (Base UI data-starting-style / data-ending-style). */
+@utility popup-motion {
+  transform-origin: var(--transform-origin, center);
+  transition-property: opacity, transform;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* Toasts rise in from below (reduced motion: they simply appear). */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@utility toast-enter {
+  animation: toast-in var(--duration-slow) var(--ease) both;
+}

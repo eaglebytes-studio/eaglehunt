@@ -1,0 +1,44 @@
+# Installed by deploy/install.sh as /etc/systemd/system/eaglehunt-agent.service.
+# @NODE@ is replaced with the absolute path of the verified Node binary at install time.
+[Unit]
+Description=Eaglehunt managed agent runtime
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=eaglehunt-agent
+Group=eaglehunt-agent
+# agent.env is root:root 0600: systemd (PID 1) reads it before dropping to eaglehunt-agent. It holds
+# EAGLEHUNT_AGENT_ID, engine/model settings and OPENROUTER_API_KEY, which the daemon removes from its env.
+EnvironmentFile=-/etc/eaglehunt-agent/agent.env
+Environment=EAGLEHUNT_AGENT_SOCKET=/run/eaglehunt-agent/agent.sock
+Environment=EAGLEHUNT_AGENT_STATE_DIR=/var/lib/eaglehunt-agent
+ExecStart=@NODE@ /opt/eaglehunt-agent/current/bin/eaglehunt-agentd.js
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+RuntimeDirectory=eaglehunt-agent
+RuntimeDirectoryMode=0750
+StateDirectory=eaglehunt-agent
+StateDirectoryMode=0700
+UMask=0007
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
