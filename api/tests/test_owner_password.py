@@ -91,7 +91,7 @@ async def test_session_bootstrap_cookie_rotation_and_logout(password_client, db)
         "httponly",
         "secure",
         "path=/",
-        "samesite=lax",
+        "samesite=none",
         f"max-age={SESSION_SECONDS}",
     ):
         assert attribute in cookie

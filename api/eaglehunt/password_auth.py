@@ -30,7 +30,7 @@ GLOBAL_LOGIN_ATTEMPTS = 30
 _GLOBAL_BUCKET = "0.0.0.0/0"
 LOGIN_WINDOW_SECONDS = 60
 NO_STORE = {"Cache-Control": "no-store"}
-_COOKIE_OPTIONS = {"path": "/", "secure": True, "httponly": True, "samesite": "lax"}
+_COOKIE_OPTIONS = {"path": "/", "secure": True, "httponly": True, "samesite": "none"}
 _TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 _SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
