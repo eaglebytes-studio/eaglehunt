@@ -1,7 +1,7 @@
 # API image for the Cloudflare kit and the self-hosted Docker Compose stack. No secrets are baked in:
 # configuration comes from the container environment at start. Runs as the unprivileged `eaglehunt` user.
 # The VPS connector binaries are built from source so the digests the API pins always match.
-FROM golang:1.25-bookworm@sha256:3b4a11519ad929d1e1d261a12cff056f0c85b735253d7d861346b9c6f8b36437 AS vps
+FROM golang:1.27-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS vps
 WORKDIR /src
 COPY vps-connector/go.mod vps-connector/go.sum ./
 RUN go mod download
@@ -26,7 +26,7 @@ FROM --platform=linux/amd64 ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a5
 COPY runtime/screen-tools/build-bundle.sh runtime/screen-tools/install.sh /src/
 RUN sh /src/build-bundle.sh /out
 
-FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS build
+FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017 AS build
 WORKDIR /app/api
 ENV UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy
 RUN pip install --no-cache-dir uv==0.11.25
@@ -36,7 +36,7 @@ COPY deploy/cloudflare/r2-requirements.txt /tmp/r2-requirements.txt
 RUN uv export --locked --no-dev --no-emit-project --no-hashes -o /tmp/locked-api.txt \
     && uv pip install --python .venv/bin/python -c /tmp/locked-api.txt -r /tmp/r2-requirements.txt
 
-FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017
 ARG API_CONTAINER_REVISION=1
 LABEL com.eaglehunt.api-revision=${API_CONTAINER_REVISION}
 ENV PATH="/app/api/.venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
