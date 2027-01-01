@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/", destination: "/desk", permanent: false }];
   },
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: "https://eaglehunt.onrender.com/api/:path*",
+      },
+    ];
+  },
   async headers() {
     return [
       {
