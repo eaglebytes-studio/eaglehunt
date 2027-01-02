@@ -5,7 +5,7 @@
 | `mark.svg`, `mark-reverse.svg` | The woven D, the company and product mark (full cut) |
 | `mark-small.svg`, `mark-small-reverse.svg` | The woven D small optical cut, for small sizes |
 | `eaglehunt.svg`, `eaglehunt-reverse.svg`, `eaglehunt-stacked.svg` | The Eaglehunt lockups |
-| `favicon.svg`, `woven-d-192.png`, `woven-d-512.png` | Favicon and app icons (woven D) |
+| `favicon.svg`, `eaglehunt-badge.svg`, `eaglehunt-badge-192.png`, `eaglehunt-badge-512.png` | Favicon and app icons (Eaglehunt badge) |
 | `thread-node.svg` | The agent emblem (thread node), mono: `currentColor` body, `#1d1714` eyes |
 | `thread-node-lime.svg` | The agent emblem, lime `#586222` on flax `#F5EDDE`, eyes `#fffbf3` |
 | `thread-node-reverse.svg` | The agent emblem, lime `#B9C77A` on ink `#30201E`, eyes `#1d1714` |

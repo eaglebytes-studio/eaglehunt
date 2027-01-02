@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Eaglehunt"><title>Eaglehunt</title><path fill="#F5EDDE" d="M0 0H100V100H0Z"/><path fill="#586222" transform="translate(0 0) scale(1)" d="M10 6H24V31H10ZM31 12H51C77 12 94 28 94 50S77 88 51 88H32V74H51C68 74 80 64 80 50S68 26 51 26H31ZM4 38H49C62 38 68 42 68 50S62 62 49 62H31V49H4ZM10 56H24V94H10Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Eaglehunt">
+  <title>Eaglehunt</title>
+  <rect x="32" y="32" width="448" height="448" rx="96" fill="#586222"/>
+  <path fill="#F5EDDE" d="M142 148H218V202H198V240H258V294H198V356H142ZM218 148H292C374 148 420 192 420 256C420 320 374 364 292 364H218V310H292C339 310 362 292 362 256C362 220 339 202 292 202H218Z"/>
+  <path fill="#F5EDDE" d="M266 148H320V202H266ZM266 310H320V364H266Z"/>
+</svg>
