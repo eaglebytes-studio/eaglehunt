@@ -3,32 +3,31 @@ import Image from "next/image";
 import { BRAND_ASSETS, PRODUCT_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-// Paths copied from pattern-room/identity/mark-small.svg and mark.svg (single path each).
-// Drawn with currentColor (text-accent by default) so the theme picks lime ink (light) or lime
-// thread (dark).
-const MARK_SMALL =
-  "M10 6H24V31H10ZM31 12H51C77 12 94 28 94 50S77 88 51 88H32V74H51C68 74 80 64 80 50S68 26 51 26H31ZM4 38H49C62 38 68 42 68 50S62 62 49 62H31V49H4ZM10 56H24V94H10Z";
-const MARK_FULL =
-  "M28 23V12H51C76 12 94 28 94 50C94 72 76 88 51 88H49V77H51C69 77 82 66 82 50C82 34 69 23 51 23ZM49 44V33H51C64 33 73 39 73 50C73 61 64 67 51 67H28V56H51C58 56 62 54 62 50C62 46 58 44 51 44ZM4 33H30V44H4ZM30 88H4V77H30ZM45 27V52H34V27ZM24 48V73H13V48ZM13 5H24V29H13ZM45 71V95H34V71Z";
+const BADGE_BACKGROUND = "#586222";
+const BADGE_INK = "#F5EDDE";
+const BADGE_EH =
+  "M142 148H218V202H198V240H258V294H198V356H142ZM218 148H292C374 148 420 192 420 256C420 320 374 364 292 364H218V310H292C339 310 362 292 362 256C362 220 339 202 292 202H218Z";
+const BADGE_ACCENTS = "M266 148H320V202H266ZM266 310H320V364H266Z";
 
 /**
- * The woven D. Sizes 16-24px use the kit's small optical cut; 25px and up the full cut.
+ * The Eaglehunt EH badge. It is the product mark in the app shell and login surfaces.
  * Keep a clear space of a quarter of its width around it.
  */
 export function BrandMark({ size = 24, className, title }: { size?: number; className?: string; title?: string }) {
-  const d = size <= 24 ? MARK_SMALL : MARK_FULL;
   return (
     <svg
-      viewBox="0 0 100 100"
+      viewBox="0 0 512 512"
       width={size}
       height={size}
-      className={cn("shrink-0 text-accent", className)}
+      className={cn("shrink-0", className)}
       role={title ? "img" : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
       {title ? <title>{title}</title> : null}
-      <path d={d} fill="currentColor" />
+      <rect x="32" y="32" width="448" height="448" rx="96" fill={BADGE_BACKGROUND} />
+      <path d={BADGE_EH} fill={BADGE_INK} />
+      <path d={BADGE_ACCENTS} fill={BADGE_INK} />
     </svg>
   );
 }
