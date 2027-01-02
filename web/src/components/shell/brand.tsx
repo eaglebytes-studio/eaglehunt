@@ -5,12 +5,11 @@ import { cn } from "@/lib/utils";
 
 const BADGE_BACKGROUND = "#586222";
 const BADGE_INK = "#F5EDDE";
-const BADGE_EH =
-  "M142 148H218V202H198V240H258V294H198V356H142ZM218 148H292C374 148 420 192 420 256C420 320 374 364 292 364H218V310H292C339 310 362 292 362 256C362 220 339 202 292 202H218Z";
-const BADGE_ACCENTS = "M266 148H320V202H266ZM266 310H320V364H266Z";
+const BADGE_E =
+  "M142 148H320V202H218V240H298V294H218V310H320V364H142Z";
 
 /**
- * The Eaglehunt EH badge. It is the product mark in the app shell and login surfaces.
+ * The Eaglehunt E badge. It is the product mark in the app shell and login surfaces.
  * Keep a clear space of a quarter of its width around it.
  */
 export function BrandMark({ size = 24, className, title }: { size?: number; className?: string; title?: string }) {
@@ -26,8 +25,7 @@ export function BrandMark({ size = 24, className, title }: { size?: number; clas
     >
       {title ? <title>{title}</title> : null}
       <rect x="32" y="32" width="448" height="448" rx="96" fill={BADGE_BACKGROUND} />
-      <path d={BADGE_EH} fill={BADGE_INK} />
-      <path d={BADGE_ACCENTS} fill={BADGE_INK} />
+      <path d={BADGE_E} fill={BADGE_INK} />
     </svg>
   );
 }
